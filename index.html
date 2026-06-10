@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HỆ THỐNG CHUYỂN ĐỔI VIP</title>
+
+<style>
+
+:root{
+--glow-main:#00bfff;
+--glow-success:#00ff41;
+--glow-error:#ff003c;
+--bg-dark:#000510;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:var(--bg-dark);
+color:white;
+font-family:Consolas;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+overflow:hidden;
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+z-index:1;
+opacity:.6;
+}
+
+.container{
+position:relative;
+width:520px;
+padding:40px;
+background:rgba(0,10,20,.95);
+border-radius:10px;
+z-index:10;
+border:1px solid var(--glow-main);
+box-shadow:0 0 40px rgba(0,191,255,.3);
+overflow:hidden;
+}
+
+.container::before{
+content:'';
+position:absolute;
+top:-50%;
+left:-50%;
+width:200%;
+height:200%;
+background:
+conic-gradient(
+transparent,
+transparent,
+transparent,
+var(--current-glow,var(--glow-main))
+);
+animation:rotateGlow 4s linear infinite;
+z-index:-2;
+}
+
+.container::after{
+content:'';
+position:absolute;
+inset:2px;
+background:#000814;
+border-radius:8px;
+z-index:-1;
+}
+
+@keyframes rotateGlow{
+0%{
+transform:rotate(0deg);
+}
+100%{
+transform:rotate(360deg);
+}
+}
+
+h2{
+text-align:center;
+color:white;
+letter-spacing:3px;
+margin-bottom:30px;
+text-shadow:0 0 15px var(--glow-main);
+}
+
+.input-box{
+width:100%;
+padding:18px;
+background:black;
+border:1px solid #004466;
+color:white;
+font-size:18px;
+outline:none;
+text-align:center;
+border-radius:5px;
+margin-bottom:20px;
+}
+
+.btn{
+width:100%;
+padding:18px;
+background:transparent;
+color:var(--glow-main);
+border:1px solid var(--glow-main);
+cursor:pointer;
+font-size:17px;
+font-weight:bold;
+letter-spacing:2px;
+transition:.3s;
+margin-top:10px;
+}
+
+.btn:hover{
+background:var(--glow-main);
+color:black;
+box-shadow:0 0 30px var(--glow-main);
+}
+
+.btn-delete{
+color:var(--glow-error);
+border-color:var(--glow-error);
+}
+
+.btn-delete:hover{
+background:var(--glow-error);
+box-shadow:0 0 30px var(--glow-error);
+color:white;
+}
+
+.progress{
+display:none;
+width:100%;
+height:20px;
+border:1px solid var(--glow-main);
+margin-top:20px;
+}
+
+.progress-bar{
+width:0%;
+height:100%;
+background:var(--glow-main);
+box-shadow:0 0 20px var(--glow-main);
+}
+
+#log-area{
+display:none;
+margin-top:20px;
+font-size:13px;
+max-height:200px;
+overflow:hidden;
+}
+
+.log-line{
+margin-bottom:8px;
+color:#8edcff;
+}
+
+.log-line span{
+color:#00bfff;
+font-weight:bold;
+}
+
+.result-screen{
+display:none;
+text-align:center;
+}
+
+.status-tag{
+padding:15px;
+font-size:20px;
+font-weight:bold;
+margin-bottom:20px;
+border:1px solid;
+}
+
+.blink{
+animation:blink .5s infinite;
+}
+
+@keyframes blink{
+50%{
+opacity:0;
+}
+}
+
+.success{
+color:var(--glow-success);
+border-color:var(--glow-success);
+}
+
+.error{
+color:var(--glow-error);
+border-color:var(--glow-error);
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div class="container" id="app-container">
+
+<div id="screen-input">
+
+<h2>HỆ THỐNG CHUYỂN ĐỔI VIP</h2>
+
+<input
+type="text"
+id="username"
+class="input-box"
+placeholder="XOÁ MÃ...">
+
+<button
+class="btn"
+onclick="checkProcess()">
+
+PHÊ DUYỆT CHUYỂN ĐỔI
+
+</button>
+
+<div class="progress" id="progress">
+
+<div class="progress-bar" id="progress-bar"></div>
+
+</div>
+
+</div>
+
+<div id="log-area"></div>
+
+<div id="res-success" class="result-screen">
+
+<div class="status-tag success">
+
+CHUYỂN ĐỔI VIP THÀNH CÔNG
+
+</div>
+
+<p>
+
+Hệ thống đã phê duyệt yêu cầu chuyển đổi VIP của quý khách thành công.
+
+<br><br>
+
+Chúc quý khách trải nghiệm vui vẻ.
+
+</p>
+
+<button
+class="btn"
+onclick="location.reload()">
+
+XOÁ LỖI
+
+</button>
+
+</div>
+
+
+<div id="res-fail" class="result-screen">
+
+<div class="status-tag error blink">
+
+CHUYỂN ĐỔI VIP THẤT BẠI
+
+</div>
+
+<p>
+
+Trang web giao dịch bất thường,
+hệ thống báo lỗi,
+yêu cầu kiểm tra cược.
+
+</p>
+
+<button
+class="btn btn-delete"
+onclick="showError()">
+
+HIỆN LỖI
+
+</button>
+
+</div>
+
+
+<div id="res-error" class="result-screen">
+
+<div class="status-tag error">
+
+THÔNG BÁO HỆ THỐNG
+
+</div>
+
+<p id="error-text"></p>
+
+<button
+class="btn"
+onclick="location.reload()">
+
+XOÁ LỖI
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+class Particle{
+
+constructor(){
+
+this.x=Math.random()*canvas.width;
+this.y=Math.random()*canvas.height;
+this.vx=Math.random()-0.5;
+this.vy=Math.random()-0.5;
+
+}
+
+update(){
+
+this.x+=this.vx;
+this.y+=this.vy;
+
+if(this.x<0||this.x>canvas.width)
+this.vx*=-1;
+
+if(this.y<0||this.y>canvas.height)
+this.vy*=-1;
+
+}
+
+draw(){
+
+ctx.beginPath();
+
+ctx.arc(this.x,this.y,2,0,Math.PI*2);
+
+ctx.fillStyle="rgba(0,191,255,.5)";
+
+ctx.fill();
+
+}
+
+}
+
+for(let i=0;i<70;i++){
+
+particles.push(new Particle());
+
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+particles.forEach(p=>{
+
+p.update();
+
+p.draw();
+
+});
+
+requestAnimationFrame(animate);
+
+}
+
+animate();
+
+async function checkProcess(){
+
+let value=document.getElementById("username").value;
+
+if(value==""){
+
+alert("VUI LÒNG NHẬP XOÁ MÃ");
+
+return;
+
+}
+
+document.getElementById("screen-input").style.display="none";
+
+document.getElementById("progress").style.display="block";
+
+let bar=document.getElementById("progress-bar");
+
+for(let i=0;i<=100;i++){
+
+bar.style.width=i+"%";
+
+await new Promise(r=>setTimeout(r,20));
+
+}
+
+document.getElementById("progress").style.display="none";
+
+let log=document.getElementById("log-area");
+
+log.style.display="block";
+
+let logs=[
+
+">> ĐANG KẾT NỐI HỆ THỐNG...",
+">> ĐANG KIỂM TRA ĐIỀU KIỆN...",
+">> ĐANG PHÂN TÍCH DỮ LIỆU...",
+">> ĐANG PHÊ DUYỆT...",
+">> HOÀN TẤT..."
+
+];
+
+for(let item of logs){
+
+let p=document.createElement("div");
+
+p.className="log-line";
+
+p.innerHTML="<span>[VIP]</span> "+item;
+
+log.appendChild(p);
+
+await new Promise(r=>setTimeout(r,700));
+
+}
+
+log.style.display="none";
+
+let countSpace=(value.match(/ /g)||[]).length;
+
+if(countSpace==1){
+
+document.getElementById("res-success").style.display="block";
+
+document
+.getElementById("app-container")
+.style
+.setProperty(
+"--current-glow",
+"#00ff41"
+);
+
+}
+
+else{
+
+document.getElementById("res-fail").style.display="block";
+
+document
+.getElementById("app-container")
+.style
+.setProperty(
+"--current-glow",
+"#ff003c"
+);
+
+}
+
+}
+
+function showError(){
+
+let number=prompt(
+
+"Nhập số cần tăng thêm"
+
+);
+
+if(number==null||number==""){
+
+number="0";
+
+}
+
+document.getElementById("res-fail").style.display="none";
+
+document.getElementById("res-error").style.display="block";
+
+document.getElementById("error-text").innerHTML=
+
+`
+Quý khách chưa đủ yêu cầu chuyển đổi,
+tăng thêm <b>${number}</b>
+và chơi hợp lệ để thực hiện tiếp yêu cầu.
+`;
+
+}
+
+</script>
+
+</body>
+</html>
